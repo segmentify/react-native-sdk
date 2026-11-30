@@ -18,7 +18,8 @@ export const BASKET_OPERATIONS_STEPS = {
  * @property {string} PURCHASE
  */
 export const CHECKOUT_STEPS = {
-  CUSTOMER: 'customer',
+  // commons CheckoutStepValue; 'customer' made the backend reject the whole call (SFY-29151).
+  CUSTOMER: 'customer-info',
   VIEW_BASKET: 'view-basket',
   PAYMENT_INFO: 'payment-info',
   PURCHASE: 'purchase',

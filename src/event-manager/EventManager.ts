@@ -72,6 +72,15 @@ export const RequestCredentials = async ({
  * @returns {Promise<any>}
  * @throws {Error}
  */
+/**
+ * Apps written for earlier versions pass checkout step 'customer', which the
+ * backend rejects (SFY-29151); it is sent as 'customer-info'.
+ */
+const withBackendCheckoutStep = (eventPayload: any) =>
+  eventPayload?.name === 'CHECKOUT' && eventPayload.step === 'customer'
+    ? { ...eventPayload, step: 'customer-info' }
+    : eventPayload;
+
 export const FireEvent = async <T extends KEYS_OF_EVENTS>({
   type,
   eventPayload,
@@ -96,7 +105,7 @@ export const FireEvent = async <T extends KEYS_OF_EVENTS>({
     const { apiKey, dataCenterUrl } = await getApiKeyWithBaseUrl();
     const { data } = await apiGetAway.post(
       `${dataCenterUrl}${SEND_EVENTS_URL}?apiKey=${apiKey}`,
-      eventPayload
+      withBackendCheckoutStep(eventPayload)
     );
     return data;
   }
