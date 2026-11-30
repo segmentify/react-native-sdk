@@ -34,10 +34,13 @@ const checkout = (step: string) => ({
 describe('checkout steps', () => {
   beforeEach(() => {
     (apiGetAway.post as jest.Mock).mockReset();
-    (apiGetAway.post as jest.Mock).mockResolvedValue({ data: { statusCode: 'SUCCESS' } });
-    jest
-      .spyOn(utils, 'getApiKeyWithBaseUrl')
-      .mockResolvedValue({ apiKey: 'test-api-key', dataCenterUrl: 'https://segmentify-sdk.test' } as any);
+    (apiGetAway.post as jest.Mock).mockResolvedValue({
+      data: { statusCode: 'SUCCESS' },
+    });
+    jest.spyOn(utils, 'getApiKeyWithBaseUrl').mockResolvedValue({
+      apiKey: 'test-api-key',
+      dataCenterUrl: 'https://segmentify-sdk.test',
+    } as any);
   });
 
   it('every step the SDK offers is one the backend knows', () => {
@@ -47,7 +50,10 @@ describe('checkout steps', () => {
   });
 
   it('sends the customer step as customer-info', async () => {
-    await FireEvent({ type: 'CHECKOUT', eventPayload: checkout(CHECKOUT_STEPS.CUSTOMER) });
+    await FireEvent({
+      type: 'CHECKOUT',
+      eventPayload: checkout(CHECKOUT_STEPS.CUSTOMER),
+    });
 
     const body = (apiGetAway.post as jest.Mock).mock.calls[0][1];
     expect(body.step).toBe('customer-info');

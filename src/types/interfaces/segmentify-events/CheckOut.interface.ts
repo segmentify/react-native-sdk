@@ -8,14 +8,14 @@ type CheckoutSteps = typeof TCHECKOUT_STEPS;
  * @name CheckOut
  * @description
  * CheckOut is a type that describes the parameters that checkout event takes.
- * @property {string} step The step of the checkout. It can be 'customer', 'view-basket', 'payment-info', 'purchase'. {@link TCHECKOUT_STEPS}
+ * @property {string} step The step of the checkout. It can be 'customer-info', 'view-basket', 'payment-info', 'purchase'. {@link TCHECKOUT_STEPS}
  * @property {number} totalPrice The total price of the products.
  * @property {string} orderNo The order number of the products.
  * @property {string} cartUrl The url of the cart.
  * @property {CheckoutProduct[]} products The products in the cart.
  * @example
  * {
- *  step: 'customer',
+ *  step: 'customer-info',
  *  totalPrice: 250.99,
  *  orderNo: '1234567890',
  *  cartUrl: 'https://www.example.com/cart/:cartId',
@@ -29,7 +29,7 @@ export interface CheckOut extends CommonEventParameters {
   /**
    * The step of the checkout..
    * @example
-   * 'customer', 'view-basket', 'payment-info', 'purchase'
+   * 'customer-info', 'view-basket', 'payment-info', 'purchase' ('customer' is still accepted and sent as 'customer-info')
    */
   step: CheckoutSteps;
   /**
