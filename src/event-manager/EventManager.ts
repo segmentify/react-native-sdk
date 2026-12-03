@@ -1,3 +1,4 @@
+import { toBackendPayload } from './backend-fields';
 import { Platform } from 'react-native';
 import { apiGetAway } from '../utils/api-getaway';
 import {
@@ -72,15 +73,6 @@ export const RequestCredentials = async ({
  * @returns {Promise<any>}
  * @throws {Error}
  */
-/**
- * Apps written for earlier versions pass checkout step 'customer', which the
- * backend rejects (SFY-29151); it is sent as 'customer-info'.
- */
-const withBackendCheckoutStep = (eventPayload: any) =>
-  eventPayload?.name === 'CHECKOUT' && eventPayload.step === 'customer'
-    ? { ...eventPayload, step: 'customer-info' }
-    : eventPayload;
-
 export const FireEvent = async <T extends KEYS_OF_EVENTS>({
   type,
   eventPayload,
@@ -102,10 +94,12 @@ export const FireEvent = async <T extends KEYS_OF_EVENTS>({
         delete eventPayload[param];
       }
     });
+    // Before anything is requested: an event that cannot be sent throws here.
+    const body = toBackendPayload(eventPayload);
     const { apiKey, dataCenterUrl } = await getApiKeyWithBaseUrl();
     const { data } = await apiGetAway.post(
       `${dataCenterUrl}${SEND_EVENTS_URL}?apiKey=${apiKey}`,
-      withBackendCheckoutStep(eventPayload)
+      body
     );
     return data;
   }
