@@ -100,7 +100,8 @@ export interface UserOperations extends CommonEventParameters {
    */
   age?: string;
   /**
-   * Birthdate of the user.
+   * Birthdate of the user, as dd.MM.yyyy or yyyy-MM-dd. It is sent to the
+   * backend as `birthDate` in dd.MM.yyyy; a value in any other form is left out.
    * @example
    * string value sent from client '01.01.1995'
    */
