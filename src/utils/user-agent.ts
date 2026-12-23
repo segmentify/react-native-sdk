@@ -4,6 +4,10 @@ import { SDK_VERSION } from '../constants';
 
 const UNKNOWN = 'unknown';
 
+const MAX_MODEL_LENGTH = 50;
+
+const MAX_OS_VERSION_LENGTH = 16;
+
 const OS_NAMES: Record<string, string | undefined> = {
   ios: 'iOS',
   android: 'Android',
@@ -15,9 +19,12 @@ const text = (value?: string | number | null): string =>
     .replace(/[^\x20-\x7E]|[;()]/g, '')
     .trim();
 
-/** `text` without spaces and slashes, for the parts that are a single token. */
+/** `text` as a single token, for versions: no slashes, spaces become `_`. */
 const token = (value?: string | number | null): string =>
-  text(value).replace(/[ /]/g, '');
+  text(value).replace(/\//g, '').replace(/ +/g, '_');
+
+const cap = (value: string, length: number): string =>
+  value.slice(0, length).trim();
 
 type UserAgentParts = {
   sdkVersion: string;
@@ -50,8 +57,8 @@ export const buildUserAgent = ({
 
   const device = [
     'react-native',
-    `${os} ${token(osVersion) || UNKNOWN}`,
-    text(model),
+    `${os} ${cap(token(osVersion), MAX_OS_VERSION_LENGTH) || UNKNOWN}`,
+    cap(text(model), MAX_MODEL_LENGTH),
   ].filter(Boolean);
 
   return `SegmentifySDK/${token(sdkVersion) || UNKNOWN} (${device.join('; ')})`;
