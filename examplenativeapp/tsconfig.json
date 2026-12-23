@@ -1,3 +1,5 @@
 {
-  "extends": "../tsconfig.json"
+  "extends": "../tsconfig.json",
+  // Replaces the root's exclude, which leaves this folder out
+  "exclude": ["node_modules"]
 }
