@@ -1,4 +1,5 @@
 import mockAsyncStorage from '@react-native-async-storage/async-storage/jest/async-storage-mock';
+import { Platform } from 'react-native';
 
 import { SDK_VERSION } from '../constants';
 import { apiGetAway } from '../utils/api-getaway';
@@ -61,7 +62,33 @@ describe('buildUserAgent', () => {
     });
 
     expect(header).toEqual(
-      'SegmentifySDK/0.9.0beta (react-native; Android 14U; GalaxyS24 Aye)'
+      'SegmentifySDK/0.9.0_beta (react-native; Android 14_U; GalaxyS24 Aye)'
+    );
+  });
+
+  it('turns spaces inside a version into underscores', () => {
+    expect(
+      buildUserAgent({
+        sdkVersion: '0.9.0 rc 1',
+        platform: 'ios',
+        osVersion: '14 15',
+        model: 'iPhone15,2',
+      })
+    ).toEqual('SegmentifySDK/0.9.0_rc_1 (react-native; iOS 14_15; iPhone15,2)');
+  });
+
+  it('caps the model at 50 and the OS version at 16 characters', () => {
+    expect(
+      buildUserAgent({
+        sdkVersion: '0.9.0',
+        platform: 'android',
+        osVersion: '12345678901234567890',
+        model: 'M'.repeat(60),
+      })
+    ).toEqual(
+      `SegmentifySDK/0.9.0 (react-native; Android 1234567890123456; ${'M'.repeat(
+        50
+      )})`
     );
   });
 
@@ -80,6 +107,33 @@ describe('getUserAgent', () => {
           '\\(react-native; (iOS|Android) [^;() ]+(; [^;()]+)?\\)$'
       )
     );
+  });
+
+  describe('on Android', () => {
+    const os = Object.getOwnPropertyDescriptor(Platform, 'OS');
+    const constants = Object.getOwnPropertyDescriptor(Platform, 'constants');
+
+    beforeEach(() => {
+      Object.defineProperty(Platform, 'OS', {
+        configurable: true,
+        get: () => 'android',
+      });
+      Object.defineProperty(Platform, 'constants', {
+        configurable: true,
+        get: () => ({ Release: '14', Model: 'Pixel 8' }),
+      });
+    });
+
+    afterEach(() => {
+      Object.defineProperty(Platform, 'OS', os!);
+      Object.defineProperty(Platform, 'constants', constants!);
+    });
+
+    it('names the Android release and the model', () => {
+      expect(getUserAgent()).toEqual(
+        `SegmentifySDK/${SDK_VERSION} (react-native; Android 14; Pixel 8)`
+      );
+    });
   });
 });
 
