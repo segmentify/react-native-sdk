@@ -218,6 +218,19 @@ _FireEvent_ returns promise that resolves with response object if event is sent 
 
 All events requires userId and sessionId to be sent and event payload changes according to event type. You can find all event types and their payload from [here](<[https://segmentify.atlassian.net/wiki/spaces/SEG/pages/131072/Segmentify+Events](https://segmentify.github.io/segmentify-dev-doc/integration_web/)>).
 
+## User-Agent Header
+
+On iOS and Android the SDK sets this `User-Agent` header on its requests. Segmentify reads the device and operating system from it:
+
+```
+SegmentifySDK/<sdkVersion> (react-native; <iOS|Android> <osVersion>; <model>)
+```
+
+- Spaces inside a version become `_` (`14 15` is sent as `14_15`).
+- `;`, `(`, `)` and non-ASCII characters are removed from every part, and `/` from the versions.
+- The model is cut at 50 characters and the OS version at 16.
+- A missing version is sent as `unknown`; a missing model is left out.
+
 ## Bare Workflow Usage
 
 If your workflow force you to use bare workflow, initial steps will be the same.
