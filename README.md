@@ -52,8 +52,10 @@ It is already coded with React mentality.
 
 As most of the React Native libraries, SegmentifyNativeProvider is the main component that you need to wrap your app with. `SegmentifyNativeProvider` is a React component that wraps your app and provides the Segmentify context. It takes the following props:
 
-- `deviceInformation`: DeviceInformation
-- `config`: Config
+- `segmentify`: an object with `config` ([Config](#config)) and `user` (`userId` and `sessionId`) (required)
+- `messaging`: your Firebase messaging instance, for push notifications (optional)
+- `logger`: `true` turns on the SDK's logs (optional, default `false`)
+- `manuelPushSetup`: `true` stops the SDK from asking for the push permission by itself (optional, default `false`)
 
 ## Config
 
@@ -86,11 +88,11 @@ User flow is flexible. You can use it like this as well. In this way segmentify 
 Click here for more information [Bare Workflow Usage](#bare-workflow-usage).
 
 ```ts
-import { SegmentifyNativeProvider } from 'segmentify-react-native';
+import { SegmentifyNativeProvider } from '@segmentify/react-native-sdk';
 
 const MyApp = ({ children }: { children: React.ReactNode }) => {
   return (
-    <SegmentifyNativeProvider segmentifyState={providerConfig}>
+    <SegmentifyNativeProvider segmentify={providerConfig}>
       {children}
     </SegmentifyNativeProvider>
   );
@@ -99,9 +101,9 @@ const MyApp = ({ children }: { children: React.ReactNode }) => {
 export default MyApp;
 ```
 
-## useSegmentifyNative
+## useSegmentifyStorage
 
-useSegmentifyNative is a React hook that returns the Segmentify context state. It takes no arguments. Reachable objects are as follows:
+useSegmentifyStorage is a React hook that returns the Segmentify context state. It takes no arguments. Reachable objects are as follows:
 
 ```ts
 segmentify: {
@@ -125,7 +127,7 @@ segmentify: {
 ```
 
 ```ts
-import { useSegmentifyNative } from 'segmentify-react-native';
+import { useSegmentifyStorage } from '@segmentify/react-native-sdk';
 
 const MyComponent = () => {
   const {
@@ -140,7 +142,7 @@ const MyComponent = () => {
         isApnsEnabled,
       },
     },
-  } = useSegmentifyNative();
+  } = useSegmentifyStorage();
 
   return <View />;
 };
@@ -156,12 +158,12 @@ _FireEvent_ method is used to send events to Segmentify. It takes the following 
 ```ts
 type FireEvent = {
   type: typeof SEGMENTIFY_EVENTS;
-  data: TSEGMENTIFY_EVENT_PARAMETERS[typeof SEGMENTIFY_EVENTS];
+  eventPayload: TSEGMENTIFY_EVENT_PARAMETERS[typeof SEGMENTIFY_EVENTS];
 };
 ```
 
 ```ts
-import { FireEvent } from 'segmentify-react-native';
+import { FireEvent } from '@segmentify/react-native-sdk';
 
 export const PRODUCT_VIEW_EVENT_EXAMPLE = {
   allSizes: ['12'],
@@ -207,7 +209,7 @@ export const PRODUCT_VIEW_EVENT_EXAMPLE = {
 const MyComponent = () => {
   FireEvent({
     type: 'PRODUCT_VIEW',
-    data: PRODUCT_VIEW_EVENT_EXAMPLE,
+    eventPayload: PRODUCT_VIEW_EVENT_EXAMPLE,
   });
 
   return <View></View>;
@@ -241,21 +243,22 @@ Bare Workflow contains manual interactions or events. Generally Segmentify handl
 ### Requesting User Credentials
 
 ```ts
-import { RequestCredentials } from 'segmentify-react-native';
+import { RequestCredentials } from '@segmentify/react-native-sdk';
 
 RequestCredentials({
   requiredFields: 1 || 2,
 });
 ```
 
-Request Credentials returns a promise that resolves string array of length 1 or 2 depending on requiredFields parameter. There is no coersion in this method. Return values are alphanumeric and both values can be assigned to desidered fields.
+Request Credentials returns a promise that resolves to a response whose `data` is a string array of length 1 or 2 depending on requiredFields parameter. There is no coersion in this method. Return values are alphanumeric and both values can be assigned to desidered fields.
 
 e.g.:
 
 ```ts
-const [userId, sessionId] = await RequestCredentials({
+const { data } = await RequestCredentials({
   requiredFields: 2,
 });
+const [userId, sessionId] = data;
 ```
 
 Every set of credentials should be revalidated if application is deleted and reinstalled. If you want to revalidate credentials manually you can use following method above.
@@ -443,7 +446,7 @@ Segmentify requires your firebase instance to be passed to SegmentifyProvider to
 
 ```ts
 import messaging from '@react-native-firebase/messaging';
-import { SegmentifyNativeProvider } from 'segmentify-react-native';
+import { SegmentifyNativeProvider } from '@segmentify/react-native-sdk';
 const providerConfig={
   .
   .
@@ -458,7 +461,7 @@ const AppProviders =({children}:React.ReactNode)=>{
 
 return (
     <SegmentifyNativeProvider
-      segmentifyState={providerConfig}
+      segmentify={providerConfig}
       messaging={messaging}
     >
       {children}
@@ -468,7 +471,7 @@ return (
 }
 ```
 
-Push Notification Features handles permissions and token generation automatically. Background and foreground events as `push-interactions` and `push-view` handled by `segmentify-react-native`. Currently we are not supporting deep linking. But we are planning to add this feature in the future.
+Push Notification Features handles permissions and token generation automatically. Background and foreground events as `push-interactions` and `push-view` handled by `@segmentify/react-native-sdk`. Currently we are not supporting deep linking. But we are planning to add this feature in the future.
 
 By default mobile devices operating systems have restricted policy about requesting permissions modal customizations. But we have great news for firebase users that they can customize descriptions using `GoogleService-info.plist`(ios) or `google-services.json`(android) files.
 
